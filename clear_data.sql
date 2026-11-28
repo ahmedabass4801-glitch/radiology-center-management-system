@@ -1,0 +1,35 @@
+-- Step 1: add anything missing from older databases (safe to run many times)
+CREATE TABLE IF NOT EXISTS audit_log(
+  id SERIAL PRIMARY KEY, at TIMESTAMP NOT NULL DEFAULT now(), action TEXT NOT NULL, detail TEXT);
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS refunds(
+  id SERIAL PRIMARY KEY, amount NUMERIC(10,2) NOT NULL CHECK (amount > 0),
+  at TIMESTAMP NOT NULL DEFAULT now(), patient_name TEXT NOT NULL,
+  exam_label TEXT, visit_date DATE);
+CREATE INDEX IF NOT EXISTS refunds_at_idx ON refunds(at);
+
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS doctor TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS age INT;
+ALTER TABLE visits   ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE visits   ADD COLUMN IF NOT EXISTS cancelled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE visits   ADD COLUMN IF NOT EXISTS balance NUMERIC(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS priority INT NOT NULL DEFAULT 0;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS queue_pos BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 1;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS repeat_of INT REFERENCES exams(id) ON DELETE SET NULL;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS started_at TIMESTAMP;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS finished_at TIMESTAMP;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS patient_name TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS exam_label TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS visit_date DATE;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS note TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS counted_date DATE;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS report_doctor TEXT;
+ALTER TABLE exams    ADD COLUMN IF NOT EXISTS technician TEXT;
+
+-- Step 2: delete all patients, visits, exams, payments, refunds and audit log.
+-- Exam types, prices and specialties are kept.
+TRUNCATE TABLE payments, refunds, exams, visits, patients, audit_log RESTART IDENTITY CASCADE;
+DELETE FROM meta WHERE k = 'last_purge';

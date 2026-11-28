@@ -1,0 +1,23 @@
+# secrets / local config
+.env
+.env.*
+!.env.example
+# logs and runtime
+*.log
+error.log
+stop.flag
+# backups and database dumps
+backups/
+*.dump
+*.sql.gz
+*.bak
+# portable kit runtime
+pgdata/
+php/
+pgsql/
+vc_redist*.exe
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
