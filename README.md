@@ -54,6 +54,20 @@ A local, offline management system for a small radiology / MRI center: patient b
 └── docs/USER_GUIDE_AR.md Full guide in Arabic
 ```
 
+## Screenshots
+
+**Reception and booking**
+
+![Reception and booking](docs/screenshots/reception.jpg)
+
+**Unpaid appointments**
+
+![Unpaid appointments](docs/screenshots/unpaid.jpg)
+
+**MRI room queue**
+
+![MRI room queue](docs/screenshots/mri-room.jpg)
+
 ## Install
 
 ### 1. Requirements
