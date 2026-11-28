@@ -8,7 +8,7 @@ define('DB_USER', 'clinic_app');
 define('DB_PASS', getenv('CLINIC_DB_PASS') ?: 'CHANGE_ME_DB_PASSWORD');
 define('WS_PORT', 8081);
 define('WS_INTERNAL_PORT', 8082);
-define('BACKUP_DIR', __DIR__ . DIRECTORY_SEPARATOR . 'backups');
+define('BACKUP_DIR', dirname(__DIR__) . DIRECTORY_SEPARATOR . 'backups');
 define('BACKUP_TARGETS', ['E:\\ClinicBackups2', 'F:\\ClinicBackups3']);
 define('PG_BIN', getenv('CLINIC_PG_BIN') ?: 'C:\\Program Files\\PostgreSQL\\16\\bin');
 define('KEEP_RECENT', 48);

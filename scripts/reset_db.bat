@@ -1,6 +1,6 @@
 @echo off
 set "PGBIN=C:\Program Files\PostgreSQL\16\bin"
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo ==============================================================
 echo   WARNING: this will DELETE the whole "clinic" database and
@@ -14,21 +14,21 @@ if /i not "%ANS%"=="YES" goto cancelled
 echo.
 echo Taking a backup before deleting...
 if not exist backups mkdir backups
-"C:\php\php.exe" backup.php >> backups\backup_log.txt 2>&1
+"C:\php\php.exe" bin\backup.php >> backups\backup_log.txt 2>&1
 
 echo.
 echo Enter the password of the PostgreSQL "postgres" user when asked.
 "%PGBIN%\psql.exe" -U postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS clinic WITH (FORCE);" -c "DROP USER IF EXISTS clinic_app;"
 if errorlevel 1 goto failed
 
-"%PGBIN%\psql.exe" -U postgres -v ON_ERROR_STOP=1 -f create_db.sql
+"%PGBIN%\psql.exe" -U postgres -v ON_ERROR_STOP=1 -f database\create_db.sql
 if errorlevel 1 goto failed
 
 set "PGPASSWORD=CHANGE_ME_DB_PASSWORD"
-"%PGBIN%\psql.exe" -h 127.0.0.1 -U clinic_app -d clinic -v ON_ERROR_STOP=1 -f schema.sql
+"%PGBIN%\psql.exe" -h 127.0.0.1 -U clinic_app -d clinic -v ON_ERROR_STOP=1 -f database\schema.sql
 if errorlevel 1 goto failed
 
-"C:\php\php.exe" sync_catalog.php
+"C:\php\php.exe" bin\sync_catalog.php
 if errorlevel 1 goto failed
 
 echo.

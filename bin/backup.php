@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/config.php';
+require __DIR__ . '/../config/config.php';
 $sep = DIRECTORY_SEPARATOR; $win = $sep === '\\';
 $bin = function ($n) use ($sep, $win) { return $win ? '"' . PG_BIN . $sep . $n . '.exe"' : $n; };
 if (!is_dir(BACKUP_DIR)) @mkdir(BACKUP_DIR, 0777, true);

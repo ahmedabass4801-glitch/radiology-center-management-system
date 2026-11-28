@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/config.php';
-$c = require __DIR__ . '/catalog.php';
+require __DIR__ . '/../config/config.php';
+$c = require __DIR__ . '/../config/catalog.php';
 $specs = $c['specialties'] ?? []; $exams = $c['exams'] ?? []; $mri = $c['mri_specialty'] ?? '';
 $err = [];
 if (!in_array($mri, $specs, true)) $err[] = "mri_specialty \"{$mri}\" was not found in the specialties list";

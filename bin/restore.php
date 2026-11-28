@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/config.php';
+require __DIR__ . '/../config/config.php';
 if ($argc < 2 || !is_file($argv[1])) { echo "Usage: php restore.php <backup.dump>\n"; exit(1); }
 echo "سيتم استبدال قاعدة البيانات الحالية بالنسخة: {$argv[1]}\nاكتب YES للمتابعة: ";
 if (trim(fgets(STDIN)) !== 'YES') { echo "تم الإلغاء\n"; exit; }

@@ -28,23 +28,23 @@
 
 | الملف | وظيفته |
 |---|---|
-| `config.php` | كل الإعدادات: قاعدة البيانات، المنافذ، مسارات النسخ الاحتياطي، المنطقة الزمنية |
-| `catalog.php` | **قائمة الفحوصات والأسعار** (الملف الذي تعدّله لإضافة بياناتك) |
-| `sync_catalog.php` | يقرأ `catalog.php` ويحدّث قاعدة البيانات |
-| `schema.sql` / `create_db.sql` | إنشاء الجداول / إنشاء قاعدة البيانات والمستخدم |
+| `config/config.php` | كل الإعدادات: قاعدة البيانات، المنافذ، مسارات النسخ الاحتياطي، المنطقة الزمنية |
+| `config/catalog.php` | **قائمة الفحوصات والأسعار** (الملف الذي تعدّله لإضافة بياناتك) |
+| `bin/sync_catalog.php` | يقرأ `config/catalog.php` ويحدّث قاعدة البيانات |
+| `database/schema.sql` / `database/create_db.sql` | إنشاء الجداول / إنشاء قاعدة البيانات والمستخدم |
 | `public/index.html` + `reception.js` | صفحة الاستقبال |
 | `public/mri.html` + `mri.js` | صفحة غرفة الرنين |
 | `public/common.js` / `style.css` | دوال مشتركة / الشكل |
 | `public/api.php` | الـ Backend: كل القراءة والكتابة في قاعدة البيانات تمر منه |
-| `ws_server.php` | سيرفر WebSocket للتحديث اللحظي (بدون مكتبات خارجية) |
-| `backup.php` / `restore.php` | النسخ الاحتياطي والاستعادة |
-| `run_server.bat` / `stop_server.bat` | تشغيل / إيقاف السيرفر على Windows |
-| `_web.bat` / `_ws.bat` | حلقتان تعيدان تشغيل الويب وWebSocket لو توقفا (يستدعيهما `run_server.bat`) |
-| `install_tasks.bat` | فتح المنافذ + التشغيل التلقائي + جدولة النسخ الاحتياطي (مرة واحدة) |
-| `setup_db.bat` / `backup.bat` | إنشاء القاعدة على Windows / تشغيل نسخة احتياطية |
-| `portable_start.bat` / `portable_stop.bat` / `portable_backup.bat` / `portable_prepare.php` | تشغيل النظام من فلاشة بدون تثبيت (للتجربة) |
+| `bin/ws_server.php` | سيرفر WebSocket للتحديث اللحظي (بدون مكتبات خارجية) |
+| `bin/backup.php` / `bin/restore.php` | النسخ الاحتياطي والاستعادة |
+| `scripts/run_server.bat` / `scripts/stop_server.bat` | تشغيل / إيقاف السيرفر على Windows |
+| `scripts/_web.bat` / `scripts/_ws.bat` | حلقتان تعيدان تشغيل الويب وWebSocket لو توقفا (يستدعيهما `run_server.bat`) |
+| `scripts/install_tasks.bat` | فتح المنافذ + التشغيل التلقائي + جدولة النسخ الاحتياطي (مرة واحدة) |
+| `scripts/setup_db.bat` / `scripts/backup.bat` | إنشاء القاعدة على Windows / تشغيل نسخة احتياطية |
+| `scripts/portable_start.bat` / `scripts/portable_stop.bat` / `scripts/portable_backup.bat` / `bin/portable_prepare.php` | تشغيل النظام من فلاشة بدون تثبيت (للتجربة) |
 
-> مجلد `public` هو الوحيد المتاح من المتصفح. `config.php` وملفات القاعدة خارجه فلا يمكن فتحها من الشبكة.
+> مجلد `public` هو الوحيد المتاح من المتصفح. `config/` وملفات القاعدة خارجه فلا يمكن فتحها من الشبكة.
 
 ---
 
@@ -70,16 +70,16 @@ php -m | grep -i pgsql          # لازم يظهر pdo_pgsql و pgsql
 
 unzip clinic-system.zip -d ~ && cd ~/clinic
 sudo systemctl start postgresql
-sudo -u postgres psql -f create_db.sql
-PGPASSWORD=CHANGE_ME_DB_PASSWORD psql -h 127.0.0.1 -U clinic_app -d clinic -f schema.sql
-php sync_catalog.php
+sudo -u postgres psql -f database/create_db.sql
+PGPASSWORD=CHANGE_ME_DB_PASSWORD psql -h 127.0.0.1 -U clinic_app -d clinic -f database/schema.sql
+php bin/sync_catalog.php
 ```
 
 ثم شغّل في تيرمينالين منفصلين (من داخل `clinic`):
 
 ```bash
 php -S 0.0.0.0:8080 -t public     # الويب
-php ws_server.php                 # التحديث اللحظي
+php bin/ws_server.php             # التحديث اللحظي
 ```
 
 افتح `http://localhost:8080/` (الاستقبال) و`http://localhost:8080/mri.html` (الرنين) في نافذتين: ستتصرفان كجهازين.
@@ -94,11 +94,11 @@ php ws_server.php                 # التحديث اللحظي
    ```
    تأكد: `C:\php\php.exe -m` يعرض `pdo_pgsql`.
 3. فك المشروع في `C:\clinic`.
-4. **غيّر كلمة سر قاعدة البيانات** (`CHANGE_ME_DB_PASSWORD`) في **ثلاثة أماكن**: `create_db.sql` و`config.php` و`setup_db.bat`.
-5. عدّل `config.php`: `PG_BIN` ومسارات `BACKUP_TARGETS`.
-6. شغّل `setup_db.bat` (يطلب كلمة سر `postgres`) — ينشئ القاعدة والجداول ويحمّل `catalog.php`.
-7. اضغط يمين على `install_tasks.bat` ← **Run as administrator**. (يفتح المنفذين 8080 و8081، ويجعل السيرفر يعمل مع الويندوز، ويجدول نسخة احتياطية كل ساعة.)
-8. شغّل `run_server.bat` أو أعد تشغيل الجهاز.
+4. **غيّر كلمة سر قاعدة البيانات** (`CHANGE_ME_DB_PASSWORD`) في **ثلاثة أماكن**: `database/create_db.sql` و`config/config.php` و`scripts/setup_db.bat`.
+5. عدّل `config/config.php`: `PG_BIN` ومسارات `BACKUP_TARGETS`.
+6. شغّل `scripts\setup_db.bat` (يطلب كلمة سر `postgres`) — ينشئ القاعدة والجداول ويحمّل `catalog.php`.
+7. اضغط يمين على `scripts\install_tasks.bat` ← **Run as administrator**. (يفتح المنفذين 8080 و8081، ويجعل السيرفر يعمل مع الويندوز، ويجدول نسخة احتياطية كل ساعة.)
+8. شغّل `scripts\run_server.bat` أو أعد تشغيل الجهاز.
 9. ثبّت **عنوان IP ثابت** للجهاز (مثلًا `192.168.1.10`): إعدادات الشبكة ← Properties ← IPv4 ← Use the following IP address.
 10. افتح `http://localhost:8080/mri.html` على نفس الجهاز (ضع له اختصارًا في مجلد Startup ليفتح تلقائيًا).
 
@@ -113,7 +113,7 @@ php ws_server.php                 # التحديث اللحظي
 
 **2) رتّبهم على الفلاشة (مفرّغة NTFS)** هكذا:
 ```
-ClinicKit├── clinic\        ← مجلد المشروع (فيه portable_start.bat)
+ClinicKit├── clinic\        ← مجلد المشروع (فيه scripts\portable_start.bat)
 ├── php\           ← محتوى zip الخاص بـ PHP (php.exe مباشرة داخل المجلد)
 ├── pgsql\         ← مجلد pgsql من zip الخاص بـ PostgreSQL (فيه bin و lib و share)
 └── vc_redist.x64.exe
@@ -121,12 +121,12 @@ ClinicKit├── clinic\        ← مجلد المشروع (فيه portable_s
 
 **3) على أي جهاز Windows 10:**
 1. لو ظهر خطأ `VCRUNTIME140.dll` أو لم يعمل `php.exe`: ثبّت `vc_redist.x64.exe` ثم أعد المحاولة.
-2. **دبل كليك** على `clinic\portable_start.bat` (عادي، **ليس** Run as administrator).
-3. أول مرة فقط: ينشئ قاعدة البيانات في `pgdata` بجوار المجلدات، ويحمّل الجداول و`catalog.php`.
+2. **دبل كليك** على `clinic\scripts\portable_start.bat` (عادي، **ليس** Run as administrator).
+3. أول مرة فقط: ينشئ قاعدة البيانات في `pgdata` بجوار المجلدات، ويحمّل الجداول و`config/catalog.php`.
 4. لو سألك الجدار الناري عن `php.exe` اختر **Allow access** (Private networks).
 5. افتح `http://localhost:8080/` و`http://localhost:8080/mri.html`.
 6. من جهاز آخر على نفس الشبكة افتح `http://عنوان-الجهاز:8080/` (العنوان يظهر في نافذة التشغيل).
-7. عند الانتهاء: `portable_stop.bat` **قبل** سحب الفلاشة. وللنسخة الاحتياطية: `portable_backup.bat` (تُحفظ في `clinicackups`).
+7. عند الانتهاء: `scripts\portable_stop.bat` **قبل** سحب الفلاشة. وللنسخة الاحتياطية: `scripts\portable_backup.bat` (تُحفظ في `clinicackups`).
 
 **ملاحظات:** قاعدة بيانات الفلاشة تعمل على المنفذ **5433** (حتى لا تتعارض مع PostgreSQL مثبّت على الجهاز) وتقبل الاتصال من نفس الجهاز فقط بدون كلمة سر — للتجربة فقط. للتشغيل الفعلي في المركز استخدم التثبيت العادي (ب). ملفات الفلاشة لم تُجرَّب على Windows بعد.
 
@@ -199,7 +199,7 @@ ClinicKit├── clinic\        ← مجلد المشروع (فيه portable_s
 
 ## 7. إضافة البيانات الحقيقية (الفحوصات والأسعار)
 
-كل شيء في ملف واحد: **`catalog.php`**.
+كل شيء في ملف واحد: **`config/catalog.php`**.
 
 ```php
 return [
@@ -221,9 +221,9 @@ return [
 بعد أي تعديل شغّل من داخل مجلد المشروع:
 
 ```
-php sync_catalog.php
+php bin/sync_catalog.php
 ```
-(على Windows: `C:\php\php.exe sync_catalog.php`، أو أعد تشغيل `run_server.bat` فهو يشغّله تلقائيًا.)
+(على Windows: `C:\php\php.exe bin\sync_catalog.php`، أو أعد تشغيل `scripts\run_server.bat` فهو يشغّله تلقائيًا.)
 
 ### الحالات الشائعة
 
@@ -240,7 +240,7 @@ php sync_catalog.php
 - **الاسم هو المفتاح:** تغيير **اسم** فحص في الملف يُعامَل كعنصر **جديد**، والقديم يتوقف عن الظهور (الحجوزات القديمة تبقى باسمها القديم). لتعديل السعر فقط لا تغيّر الاسم.
 - لازم يكون اسم التخصص في سطر الفحص موجودًا في `specialties`.
 - لو فيه خطأ (تخصص غير موجود، اسم فحص مكرر، سعر غير صحيح) يتوقف السكربت ويعرض الخطأ **ولا يغيّر شيئًا**.
-- راجع قائمة الفحوصات والأسعار في `catalog.php` وعدّلها حسب بيانات المركز قبل التشغيل.
+- راجع قائمة الفحوصات والأسعار في `config/catalog.php` وعدّلها حسب بيانات المركز قبل التشغيل.
 
 ---
 
@@ -252,7 +252,7 @@ php sync_catalog.php
 ```sql
 ALTER TABLE patients ADD COLUMN age INT;
 ```
-نفّذه بالأمر: `PGPASSWORD=كلمة_السر psql -h 127.0.0.1 -U clinic_app -d clinic -c "ALTER TABLE patients ADD COLUMN age INT;"` وأضف السطر نفسه لـ `schema.sql` ليكون موجودًا عند أي تركيب جديد.
+نفّذه بالأمر: `PGPASSWORD=كلمة_السر psql -h 127.0.0.1 -U clinic_app -d clinic -c "ALTER TABLE patients ADD COLUMN age INT;"` وأضف السطر نفسه لـ `database/schema.sql` ليكون موجودًا عند أي تركيب جديد.
 
 **2) `public/api.php` — دالة `a_patient_save`:**
 ```php
@@ -272,7 +272,7 @@ $r = q1('INSERT INTO patients(name,phone,notes,age) VALUES(?,?,?,?) RETURNING id
 بعدها حدّث الصفحة (Ctrl+F5) على الجهازين.
 
 ### مثال: إضافة حالة جديدة للفحص
-1. `schema.sql` والقاعدة الحالية: عدّل قيد `CHECK` على عمود `status` في جدول `exams` ليشمل الحالة الجديدة.
+1. `database/schema.sql` والقاعدة الحالية: عدّل قيد `CHECK` على عمود `status` في جدول `exams` ليشمل الحالة الجديدة.
 2. `public/api.php`: أضف الاسم إلى الثابت `STATUSES`.
 3. `public/common.js`: أضف الاسم العربي في الكائن `STATUS`.
 
@@ -289,7 +289,7 @@ $r = q1('INSERT INTO patients(name,phone,notes,age) VALUES(?,?,?,?) RETURNING id
 | الجدول | المحتوى |
 |---|---|
 | `specialties` | التخصصات، وعمود `show_in_mri` للتخصص الظاهر في شاشة الرنين |
-| `exam_types` | أنواع الفحوصات: الاسم، التخصص، السعر، المدة (من `catalog.php`) |
+| `exam_types` | أنواع الفحوصات: الاسم، التخصص، السعر، المدة (من `config/catalog.php`) |
 | `patients` | المرضى: ID تلقائي، الاسم، الهاتف، ملاحظات |
 | `visits` | الزيارات/الحجوزات: المريض، تاريخ الكشف، تاريخ الإنشاء، ملاحظات، ملغي أم لا |
 | `exams` | فحوصات الزيارة، كل واحد مستقل: الاسم والتخصص (**نسخة ثابتة** لا تتغير بتعديل القوائم)، السعر، المدة، الحالة، الأولوية، ترتيب الدور، رقم الإصدار |
@@ -301,7 +301,7 @@ $r = q1('INSERT INTO patients(name,phone,notes,age) VALUES(?,?,?,?) RETURNING id
 
 ## 10. النسخ الاحتياطي والاستعادة
 
-- `backup.php` يعمل كل ساعة (عبر `install_tasks.bat`): ينشئ ملف `.dump` في `backups`، **ويفحصه** بـ `pg_restore --list`، ثم ينسخه إلى كل مسار في `BACKUP_TARGETS` (مجلد مشترك على جهاز الاستقبال Windows 7).
+- `bin/backup.php` يعمل كل ساعة (عبر `scripts/install_tasks.bat`): ينشئ ملف `.dump` في `backups`، **ويفحصه** بـ `pg_restore --list`، ثم ينسخه إلى كل مسار في `BACKUP_TARGETS` (مجلد مشترك على جهاز الاستقبال Windows 7).
 - الاحتفاظ: آخر 48 نسخة كلها، ثم نسخة واحدة لكل يوم حتى 90 يومًا (`KEEP_RECENT` و`KEEP_DAILY_DAYS`).
 - آخر نسخة ناجحة تظهر أعلى الشاشتين.
 - قاعدة بيانات واحدة فقط تعمل وتُكتب عليها (على جهاز الرنين)، والنسخ في الأماكن الأخرى ملفات للاستعادة وليست قواعد تعمل.
@@ -310,10 +310,10 @@ $r = q1('INSERT INTO patients(name,phone,notes,age) VALUES(?,?,?,?) RETURNING id
 
 **الاستعادة:**
 ```
-stop_server.bat
-C:\php\php.exe restore.php C:\clinic\backups\clinic_2026-01-01_10-00-00.dump
+scripts\stop_server.bat
+C:\php\php.exe bin\restore.php C:\clinic\backups\clinic_2026-01-01_10-00-00.dump
 (اكتب YES)
-run_server.bat
+scripts\run_server.bat
 ```
 **جرّب الاستعادة مرة قبل التسليم.**
 
@@ -334,16 +334,16 @@ run_server.bat
 | المشكلة | السبب والحل |
 |---|---|
 | `php: command not found` | ثبّت PHP: `sudo apt install php-cli php-pgsql` |
-| "تعذر الاتصال بقاعدة البيانات" | PostgreSQL غير شغال، أو `pdo_pgsql` غير مفعّلة (`php -m`)، أو كلمة السر في `config.php` لا تطابق القاعدة |
-| `Cannot bind ports` عند تشغيل `ws_server.php` | السيرفر شغال بالفعل (المنفذ 8081 أو 8082 مستخدم) |
+| "تعذر الاتصال بقاعدة البيانات" | PostgreSQL غير شغال، أو `pdo_pgsql` غير مفعّلة (`php -m`)، أو كلمة السر في `config/config.php` لا تطابق القاعدة |
+| `Cannot bind ports` عند تشغيل `bin/ws_server.php` | السيرفر شغال بالفعل (المنفذ 8081 أو 8082 مستخدم) |
 | شريط أحمر "انقطع الاتصال" | السيرفر متوقف أو الشبكة مقطوعة؛ الصفحة تعيد المحاولة وحدها |
-| الصفحة تفتح لكن لا تتحدث لحظيًا | المنفذ 8081 مغلق في الجدار الناري، أو `ws_server.php` متوقف |
+| الصفحة تفتح لكن لا تتحدث لحظيًا | المنفذ 8081 مغلق في الجدار الناري، أو `bin/ws_server.php` متوقف |
 | Windows 7 لا يفتح الصفحة | تأكد من عنوان IP الصحيح، ومن `ping`، ومن قاعدة الجدار الناري للمنفذ 8080 |
 | "تم تعديل هذا الفحص من جهاز آخر" | تعديل متزامن؛ الشاشة تتحدث تلقائيًا، أعد المحاولة |
-| `sync_catalog.php` يعرض أخطاء | راجع وجود التخصص في `specialties` وعدم تكرار اسم الفحص |
+| `bin/sync_catalog.php` يعرض أخطاء | راجع وجود التخصص في `specialties` وعدم تكرار اسم الفحص |
 | لا يظهر فحص في شاشة الرنين | تخصصه ليس هو `mri_specialty`، أو تاريخ حجزه ليس اليوم |
-| فشل النسخ الاحتياطي | راجع `backups\backup_log.txt`، و`PG_BIN` و`DB_PASS` في `config.php` |
-| الوقت متأخر/متقدم | الجهاز يستخدم المنطقة `Africa/Cairo` من `config.php`؛ تأكد من ضبط ساعة الجهاز |
+| فشل النسخ الاحتياطي | راجع `backups\backup_log.txt`، و`PG_BIN` و`DB_PASS` في `config/config.php` |
+| الوقت متأخر/متقدم | الجهاز يستخدم المنطقة `Africa/Cairo` من `config/config.php`؛ تأكد من ضبط ساعة الجهاز |
 
 **مسح بيانات التجربة قبل الاستخدام الفعلي** (الفحوصات تبقى):
 ```
@@ -375,10 +375,10 @@ psql -U clinic_app -h 127.0.0.1 -d clinic -c "TRUNCATE patients, visits, exams, 
 
 ## 15. المسح التلقائي للبيانات القديمة
 
-- **بيتمسح تلقائي** أي حجز تاريخه أقدم من **30 يوم** (`RETENTION_DAYS` في `config.php`، و`0` يوقف المسح)، بفحوصاته ودفعاته القديمة، والمرضى اللي ملهمش حجوزات. بيشتغل **مرة في اليوم** أول ما أي شاشة تفتح، من غير مهام مجدولة.
+- **بيتمسح تلقائي** أي حجز تاريخه أقدم من **30 يوم** (`RETENTION_DAYS` في `config/config.php`، و`0` يوقف المسح)، بفحوصاته ودفعاته القديمة، والمرضى اللي ملهمش حجوزات. بيشتغل **مرة في اليوم** أول ما أي شاشة تفتح، من غير مهام مجدولة.
 - **اللي عليه فلوس بيفضل** لحد ما يدفع (الحجز اللي المتبقي عليه أكبر من صفر مبيتمسحش مهما كان قديم). أول ما يدفع الباقي وعدّى 30 يوم بيتمسح في المسح اللي بعده.
 - **اليومية الحديثة محمية:** دفعة اتسلّمت خلال آخر 30 يوم على حجز قديم بتفضل في يومها (باسم المريض) ومبتتمسحش.
 - **حماية من غلطة ساعة الجهاز:** لو مفيش أي نشاط (حجز أو دفعة) في آخر 7 أيام، المسح بيتأجل، عشان لو تاريخ الجهاز اتغير غلط ميمسحش كل حاجة.
 - **أول تشغيل بعد التحديث** بيمسح كل اللي أقدم من 30 يوم مرة واحدة، فخد نسخة احتياطية قبلها.
 - **المسح نهائي:** مفيش رجوع للبيانات المتمسوحة، إلا من نسخة احتياطية قديمة.
-- النسخ الاحتياطي لسه شغال كل ساعة، وده مش للرجوع لبيانات قديمة، ده لحماية بيانات الشهر الحالي لو الهارد عطل. والنسخ القديمة فيها بيانات أقدم من 30 يوم لحد ما تتمسح بحسب `KEEP_DAILY_DAYS` (90 يوم افتراضيًا) في `config.php`.
+- النسخ الاحتياطي لسه شغال كل ساعة، وده مش للرجوع لبيانات قديمة، ده لحماية بيانات الشهر الحالي لو الهارد عطل. والنسخ القديمة فيها بيانات أقدم من 30 يوم لحد ما تتمسح بحسب `KEEP_DAILY_DAYS` (90 يوم افتراضيًا) في `config/config.php`.

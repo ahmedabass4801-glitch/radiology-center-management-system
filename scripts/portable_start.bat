@@ -1,7 +1,7 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-for %%I in ("%~dp0..") do set ROOT=%%~fI
+cd /d "%~dp0.."
+for %%I in ("%~dp0..\..") do set ROOT=%%~fI
 set PHP=%ROOT%\php\php.exe
 set PGBIN=%ROOT%\pgsql\bin
 set PGDATA=%ROOT%\pgdata
@@ -12,7 +12,7 @@ set CLINIC_PG_BIN=%PGBIN%
 if not exist "%PHP%" (echo [X] php.exe not found in "%ROOT%\php" & pause & exit /b 1)
 if not exist "%PGBIN%\pg_ctl.exe" (echo [X] pgsql not found in "%ROOT%\pgsql" & pause & exit /b 1)
 
-"%PHP%" -n portable_prepare.php "%ROOT%\php"
+"%PHP%" -n bin\portable_prepare.php "%ROOT%\php"
 if errorlevel 1 (echo [X] php.ini setup failed & pause & exit /b 1)
 "%PHP%" -m | findstr /i "pdo_pgsql" >nul
 if errorlevel 1 (echo [X] PHP cannot load pdo_pgsql. Install vc_redist.x64.exe then try again. & pause & exit /b 1)
@@ -32,15 +32,15 @@ if errorlevel 1 (
 )
 
 if defined FIRST (
-  "%PGBIN%\psql.exe" -h 127.0.0.1 -p %CLINIC_DB_PORT% -U postgres -f create_db.sql
-  "%PGBIN%\psql.exe" -h 127.0.0.1 -p %CLINIC_DB_PORT% -U clinic_app -d clinic -f schema.sql
+  "%PGBIN%\psql.exe" -h 127.0.0.1 -p %CLINIC_DB_PORT% -U postgres -f database\create_db.sql
+  "%PGBIN%\psql.exe" -h 127.0.0.1 -p %CLINIC_DB_PORT% -U clinic_app -d clinic -f database\schema.sql
 )
 
-"%PHP%" sync_catalog.php
-if errorlevel 1 (echo [X] sync_catalog.php failed & pause & exit /b 1)
+"%PHP%" bin\sync_catalog.php
+if errorlevel 1 (echo [X] bin\sync_catalog.php failed & pause & exit /b 1)
 
 start "clinic-web" /min "%PHP%" -S 0.0.0.0:8080 -t public
-start "clinic-ws" /min "%PHP%" ws_server.php
+start "clinic-ws" /min "%PHP%" bin\ws_server.php
 
 echo.
 echo ===== System is running =====

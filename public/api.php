@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../config.php';
+require __DIR__ . '/../config/config.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 

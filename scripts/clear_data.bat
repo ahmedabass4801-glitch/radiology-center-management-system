@@ -1,7 +1,7 @@
 @echo off
 set "PGBIN=C:\Program Files\PostgreSQL\16\bin"
 set "PGPASSWORD=CHANGE_ME_DB_PASSWORD"
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo ==============================================================
 echo   WARNING: this will permanently delete ALL patients, bookings,
@@ -14,10 +14,10 @@ if /i not "%ANS%"=="YES" goto cancelled
 
 echo.
 echo Taking a backup before deleting...
-"C:\php\php.exe" backup.php >> backups\backup_log.txt 2>&1
+"C:\php\php.exe" bin\backup.php >> backups\backup_log.txt 2>&1
 
 echo Deleting data...
-"%PGBIN%\psql.exe" -h 127.0.0.1 -U clinic_app -d clinic -v ON_ERROR_STOP=1 -f clear_data.sql
+"%PGBIN%\psql.exe" -h 127.0.0.1 -U clinic_app -d clinic -v ON_ERROR_STOP=1 -f database\clear_data.sql
 if errorlevel 1 goto failed
 
 echo.

@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/config.php';
+require __DIR__ . '/../config/config.php';
 $GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 $srv = @stream_socket_server('tcp://0.0.0.0:' . WS_PORT, $e1, $s1);
 $int = @stream_socket_server('tcp://127.0.0.1:' . WS_INTERNAL_PORT, $e2, $s2);
